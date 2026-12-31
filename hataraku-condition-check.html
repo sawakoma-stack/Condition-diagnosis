@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カラダコンディション診断 | 働くカラダ創り部</title>
+<meta name="description" content="あなたは今、どのレンジャー？5つの視点から今のコンディションを診断します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP',sans-serif;background:#faf8f4;color:#5c4a32;min-height:100vh;}
+:root{
+  --bg:#faf8f4;--card:#fff;--soft:#f5f1ea;--border:#e8e0d0;
+  --deep:#c9b99a;--brown:#5c4a32;--mid:#9c856a;--pale:#d4c4aa;--accent:#7a5c3a;
+}
+.page{max-width:600px;margin:0 auto;padding:2rem 1.25rem 4rem;}
+
+.hero{background:var(--soft);border:1px solid var(--border);border-radius:20px;margin-bottom:1.75rem;padding:1.5rem 1rem 0;text-align:center;overflow:hidden;}
+.hero-brand{font-size:11px;letter-spacing:.12em;color:var(--mid);margin-bottom:.65rem;}
+.hero-brand span{display:inline-block;padding:3px 14px;border:1px solid var(--deep);border-radius:20px;background:#fff;}
+.hero-eyebrow{font-size:12px;letter-spacing:.05em;color:var(--mid);margin-bottom:.35rem;}
+.hero-main{font-size:21px;font-weight:500;color:var(--brown);letter-spacing:.04em;line-height:1.4;margin-bottom:.3rem;}
+.hero-main em{font-style:normal;color:#d9392b;}
+.hero-catch{font-size:14px;color:var(--mid);line-height:1.6;margin-bottom:1.1rem;}
+.hero-rangers{display:flex;justify-content:center;align-items:flex-end;margin:0 -1rem;height:90px;}
+.hero-ranger{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:transform .2s;}
+.hero-ranger:hover{transform:translateY(-6px);}
+.hero-ranger svg{display:block;}
+.quiz-header{text-align:center;margin-bottom:1.25rem;}
+.quiz-title{font-size:14px;font-weight:500;color:var(--brown);letter-spacing:.04em;margin-bottom:.2rem;}
+.quiz-sub{font-size:13px;color:var(--mid);line-height:1.7;}
+
+/* プログレス */
+.prog-area{margin-bottom:1.75rem;}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--deep);border-radius:2px;transition:width .4s ease;width:0%;}
+.prog-lbl{font-size:11px;color:var(--pale);text-align:right;margin-top:5px;}
+
+/* セクション */
+.section{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:1rem;overflow:hidden;}
+.sec-hdr{display:flex;align-items:center;gap:.75rem;padding:.8rem 1.1rem;background:var(--soft);border-bottom:1px solid var(--border);}
+.sec-theme{font-size:13px;font-weight:500;color:var(--brown);}
+.sec-count{font-size:11px;color:var(--pale);white-space:nowrap;margin-left:auto;}
+.items{padding:.25rem 1rem .7rem;}
+.item{display:flex;align-items:flex-start;gap:.75rem;padding:.5rem 0;cursor:pointer;border-bottom:1px solid var(--border);transition:opacity .1s;}
+.item:last-child{border-bottom:none;}
+.item:active{opacity:.7;}
+.cb{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--deep);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;background:#fff;transition:all .15s;}
+.cb svg{color:transparent;width:12px;height:12px;}
+.cb.on svg{color:#fff;}
+.item-text{font-size:13.5px;color:var(--brown);line-height:1.55;user-select:none;}
+
+/* ボタン */
+.btn-area{text-align:center;padding:1.5rem 0 .5rem;}
+.btn-primary{display:inline-block;background:var(--brown);color:#faf8f4;border:none;border-radius:28px;padding:.8rem 3rem;font-size:14px;font-weight:500;letter-spacing:.06em;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:background .15s;}
+.btn-primary:hover{background:var(--accent);}
+.btn-secondary{display:inline-block;background:transparent;color:var(--mid);border:1px solid var(--deep);border-radius:28px;padding:.65rem 2.25rem;font-size:13px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:background .15s;margin-top:.75rem;}
+.btn-secondary:hover{background:var(--soft);}
+
+/* 結果画面 */
+.result{display:none;}
+.res-hdr{text-align:center;margin-bottom:1.25rem;}
+.res-eyebrow{font-size:11px;letter-spacing:.1em;color:var(--mid);margin-bottom:.4rem;}
+.res-title{font-size:20px;font-weight:500;color:var(--brown);margin-bottom:.25rem;}
+.res-sub{font-size:13px;color:var(--mid);}
+
+/* レンジャーカード */
+.ranger-card{border-radius:16px;overflow:hidden;margin-bottom:1rem;border:1.5px solid var(--deep);}
+.ranger-card-top{padding:1.1rem 1.25rem 1rem;display:flex;align-items:center;gap:1rem;}
+.ranger-svg-wrap{flex-shrink:0;}
+.ranger-card-info{flex:1;}
+.ranger-tag{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:500;letter-spacing:.04em;margin-bottom:.45rem;}
+.ranger-copy{font-size:18px;font-weight:500;line-height:1.4;margin-bottom:.2rem;}
+.ranger-sub{font-size:12px;opacity:.7;}
+.ranger-body{padding:.9rem 1.25rem 1.1rem;background:var(--card);border-top:1px solid var(--border);}
+.ranger-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .9rem;margin-bottom:.7rem;}
+.ranger-advice-row{margin-bottom:0;}
+.ranger-section-label{font-size:10px;letter-spacing:.08em;color:var(--mid);margin-bottom:.3rem;}
+.ranger-section-val{font-size:13px;color:var(--brown);line-height:1.6;}
+.ranger-kws{display:flex;flex-wrap:wrap;gap:5px;}
+.ranger-kw{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;background:var(--soft);border:1px solid var(--border);color:var(--mid);}
+
+/* レーダー */
+.radar-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1rem .75rem;margin-bottom:1rem;}
+.radar-lbl{font-size:11px;color:var(--pale);text-align:center;margin-bottom:.6rem;letter-spacing:.04em;}
+.radar-canvas-wrap{position:relative;width:100%;height:230px;}
+
+/* スコア */
+.score-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:.4rem;}
+.score-cell{background:var(--soft);border:1px solid var(--border);border-radius:9px;padding:.5rem .2rem;text-align:center;}
+.score-dot{width:8px;height:8px;border-radius:50%;margin:0 auto 4px;}
+.score-lbl{font-size:9.5px;color:var(--mid);line-height:1.3;margin-bottom:3px;}
+.score-num{font-size:17px;font-weight:500;color:var(--brown);}
+.score-max{font-size:9px;color:var(--pale);}
+.score-hint{font-size:11px;color:var(--pale);text-align:center;margin-bottom:1.1rem;}
+
+/* その他 */
+.other-lbl{font-size:12px;color:var(--mid);margin-bottom:.5rem;padding-left:2px;}
+.other-card{background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:.7rem 1rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.75rem;}
+.other-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.other-name{font-size:13px;font-weight:500;color:var(--brown);min-width:110px;}
+.other-bar-wrap{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.other-bar{height:100%;border-radius:2px;}
+.other-pct{font-size:11px;color:var(--mid);min-width:30px;text-align:right;}
+
+/* フッター */
+.footer{text-align:center;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+.footer-text{font-size:11px;color:var(--pale);line-height:1.8;}
+
+@media(max-width:480px){
+  .page{padding:1.5rem 1rem 3rem;}
+  .quiz-title{font-size:18px;}
+  .ranger-row{grid-template-columns:1fr;}
+  .ranger-copy{font-size:16px;}
+}
+
+/* ── 改訂（指示書 2026-12-17）── */
+.hero-lines{margin:0 auto 1.1rem;max-width:460px;}
+.hero-lines p{font-size:14px;color:var(--mid);line-height:1.75;}
+.hero-lines p:first-child{color:var(--brown);font-weight:500;}
+.item-text{font-size:16px;line-height:1.6;}
+.cb{width:22px;height:22px;}
+.btn-primary{min-height:48px;}
+.warn{display:none;margin:1rem auto 0;max-width:420px;padding:.7rem 1rem;border:1px solid #e0b4a8;background:#fbefeb;color:#8a3b28;border-radius:10px;font-size:15px;line-height:1.6;text-align:center;}
+.disclaimer{margin-top:2.25rem;padding-top:1.25rem;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--mid);line-height:1.9;}
+
+.ranger-card-top{align-items:center;}
+.ranger-copy{font-size:19px;}
+.ranger-sub{font-size:13px;opacity:.8;}
+.res-block{padding:.85rem 0;border-bottom:1px solid var(--border);}
+.res-block:first-child{padding-top:0;}
+.res-block:last-child{border-bottom:none;padding-bottom:0;}
+.res-block-label{font-size:12px;letter-spacing:.08em;color:var(--mid);margin-bottom:.35rem;font-weight:500;}
+.res-block-text{font-size:16px;color:var(--brown);line-height:1.85;white-space:pre-line;}
+.res-block.today{background:var(--soft);border:1px solid var(--border);border-left-width:4px;border-radius:10px;padding:.9rem 1rem;margin-top:.85rem;}
+.res-block.today .res-block-label{color:var(--brown);}
+
+.cta-sticky{position:sticky;bottom:0;z-index:20;padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 72%,rgba(250,248,244,0));}
+.cta-main{display:block;width:100%;min-height:54px;padding:.85rem 1rem;border:none;border-radius:14px;background:var(--brown);color:#faf8f4;font-family:'Noto Sans JP',sans-serif;font-size:17px;font-weight:500;letter-spacing:.03em;line-height:1.4;cursor:pointer;box-shadow:0 4px 14px rgba(92,74,50,.22);transition:background .15s;}
+.cta-main:hover,.cta-main:active{background:var(--accent);}
+.cta-note{font-size:13px;color:var(--mid);text-align:center;line-height:1.7;margin:.3rem 0 .6rem;}
+.cta-msg{display:none;border-radius:12px;padding:.9rem 1rem;font-size:16px;line-height:1.7;text-align:center;margin-bottom:1.1rem;}
+.cta-msg.ok{display:block;background:#eef5ea;border:1px solid #bfd6b4;color:#3f5a33;}
+.cta-msg.ng{display:block;background:var(--soft);border:1px solid var(--deep);color:var(--brown);}
+.cta-big{display:block;font-size:34px;font-weight:500;letter-spacing:.08em;margin-bottom:.25rem;}
+
+.score-hint{font-size:13px;color:var(--mid);margin-bottom:1.1rem;}
+.other-lbl{font-size:14px;}
+.other-card{flex-wrap:wrap;row-gap:.45rem;}
+.other-name{font-size:14px;min-width:0;flex:1 1 auto;}
+.other-bar-wrap{flex:1 1 100%;order:3;}
+.other-bar{opacity:.6;}
+
+.openchat{display:block;margin:1.25rem 0 .4rem;padding:.8rem 1rem;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--mid);font-size:14px;line-height:1.6;text-align:center;text-decoration:none;}
+.openchat:hover{background:var(--soft);}
+.sub-actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;padding:.9rem 0 .2rem;}
+.sub-actions .btn-secondary{margin-top:0;min-height:44px;font-size:14px;}
+.share-msg{font-size:13px;color:var(--mid);text-align:center;line-height:1.7;min-height:1.2em;}
+.footer-text{font-size:12px;color:var(--mid);line-height:1.9;}
+</style>
+</head>
+<body>
+<main class="page">
+
+<section id="quiz">
+  <div class="hero">
+    <p class="hero-brand"><span>ダイエットをはじめるんジャー</span></p>
+    <h1 class="hero-main">カラダコンディション診断</h1>
+    <div class="hero-lines">
+      <p>カラダの現在地をチェック</p>
+      <p>全25問・約2分</p>
+      <p>あなたのタイプと今日からできることが分かる</p>
+    </div>
+    <div class="hero-rangers" id="hero-rangers"></div>
+  </div>
+  <header class="quiz-header">
+    <p class="quiz-title">あなたはどのレンジャー？</p>
+  </header>
+  <div class="prog-area">
+    <div class="prog-bar"><div class="prog-fill" id="prog"></div></div>
+    <div class="prog-lbl" id="prog-lbl">0 / 25</div>
+  </div>
+  <div id="sections"></div>
+  <div class="btn-area">
+    <button class="btn-primary" onclick="showResult()">診断結果を見る</button>
+    <p class="warn" id="warn" role="alert"></p>
+  </div>
+  <footer class="disclaimer">
+    <p>※医療的な診断・アドバイスではありません。<br>生活習慣を見直す目安にご活用ください。</p>
+    <p>運営：働くカラダ創り部</p>
+  </footer>
+</section>
+
+<section class="result" id="result" aria-label="診断結果">
+  <div id="main-card"></div>
+
+  <div class="cta-sticky">
+    <button class="cta-main" id="cta-main" type="button"></button>
+  </div>
+  <p class="cta-note">送ると、ダイエットスタートブック＆レクチャー動画が届きます。</p>
+  <div class="cta-msg" id="cta-msg" role="status" aria-live="polite"></div>
+
+  <div class="radar-wrap">
+    <div class="radar-lbl">コンディションマップ</div>
+    <div class="radar-canvas-wrap"><canvas id="radar"></canvas></div>
+  </div>
+  <p class="score-hint">数値が高いほど、その傾向が強く出ています</p>
+  <div>
+    <p class="other-lbl">その他の傾向</p>
+    <div id="other-cards"></div>
+  </div>
+
+  <a class="openchat" href="https://line.me/ti/g2/XOrjXxVRxc7QuOj6mo0hjJ52tiu3UI7Gy0hWGw" target="_blank" rel="noopener">毎朝5時更新<br>働くカラダ創り部（オープンチャット）を見る</a>
+
+  <div class="sub-actions">
+    <button class="btn-secondary" type="button" onclick="resetQuiz()">もう一度やり直す</button>
+    <button class="btn-secondary" type="button" onclick="shareResult()">結果をシェアする</button>
+  </div>
+  <p class="share-msg" id="share-msg" role="status" aria-live="polite"></p>
+
+  <footer class="footer">
+    <p class="footer-text">※医療的な診断・アドバイスではありません。<br>生活習慣を見直す目安にご活用ください。</p>
+  </footer>
+</section>
+
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const CHECK = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>`;
+
+function rangerSVG(color, dark, letter, isHeart) {
+  const helmet = isHeart
+    ? `<path d="M34 11 Q40 5 46 11 Q52 17 40 23 Q28 17 34 11Z" fill="#fff" opacity=".25"/>`
+    : `<path d="M26 13 Q40 5 54 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 80 112" xmlns="http://www.w3.org/2000/svg" style="width:72px;height:auto;display:block;">
+  <ellipse cx="40" cy="109" rx="22" ry="3.5" fill="#c9b99a" opacity=".45"/>
+  <rect x="29" y="78" width="11" height="26" rx="5.5" fill="${dark}"/>
+  <rect x="40" y="78" width="11" height="26" rx="5.5" fill="${dark}"/>
+  <rect x="26" y="97" width="16" height="11" rx="5" fill="#fff"/>
+  <rect x="38" y="97" width="16" height="11" rx="5" fill="#fff"/>
+  <rect x="21" y="46" width="38" height="36" rx="11" fill="${color}"/>
+  <rect x="21" y="73" width="38" height="8" rx="3.5" fill="#fff"/>
+  <rect x="35" y="74" width="10" height="6" rx="2.5" fill="${dark}"/>
+  <rect x="7" y="48" width="14" height="9" rx="4.5" fill="${color}"/>
+  <rect x="4" y="54" width="13" height="10" rx="5" fill="#fff"/>
+  <rect x="59" y="48" width="14" height="9" rx="4.5" fill="${color}"/>
+  <rect x="63" y="54" width="13" height="10" rx="5" fill="#fff"/>
+  <rect x="34" y="40" width="12" height="10" rx="4" fill="${color}"/>
+  <ellipse cx="40" cy="26" rx="21" ry="23" fill="${color}"/>
+  <path d="M21 24 Q40 13 59 24 Q59 33 40 35 Q21 33 21 24Z" fill="#111" opacity=".83"/>
+  <path d="M25 23 Q34 17 49 21" stroke="#fff" stroke-width="1.5" fill="none" opacity=".38" stroke-linecap="round"/>
+  ${helmet}
+  <rect x="32" y="55" width="16" height="14" rx="3.5" fill="${dark}"/>
+  <text x="40" y="66" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial,sans-serif">${letter}</text>
+</svg>`;
+}
+
+const cats = [
+  {
+    id:'aka', color:'#d9392b', dark:'#b8291e', letter:'A', heart:false,
+    label:'アカレンジャー', short:'アカ', theme:'カラダ', priority:1,
+    items:['睡眠時間は6時間以下','朝起きた時から疲れてる','食生活が乱れてる','いつも肩凝りや疲労感がある','ささいな事でもイライラする'],
+    copy:'一旦止まれ！！カラダ創りの前に整えよう',
+    sub:'疲労MAX 赤信号タイプ',
+    state:'疲労困憊で回復が追いついていない状態です。\n朝から疲れてる、食事が乱れてる、肩こりや疲労感が抜けない状態は、自分では気づいていないだけで、カラダエネルギーがゼロを切っています。ホルモン・免疫・自律神経の乱れが発生する事で、常に疲れが積み重なっていく状態です。',
+    why:'心身思考をリセットするカラダメカニズムの土台には、睡眠・運動・食事の三角形が綺麗に整っていることが必須条件です。\nその３点が崩れていると、一緒に心身思考が崩れていきます。\n現在の睡眠・運動・食事の習慣に心あたりはありませんか。',
+    today:'気力や根性は一度捨て去って、まずはとにかく休む事を優先してください。\n寝る時間を決めて、その時間に合わせて１日のスケジュールを組む。できるかどうかではなく、やってみることが大事！'
+  },
+  {
+    id:'ki', color:'#e0a715', dark:'#c49010', letter:'K', heart:false,
+    label:'キレンジャー', short:'キ', theme:'生活リズム', priority:2,
+    items:['起床と就寝時間がバラバラ','ほとんど運動をしていない','つい暴飲暴食をしてしまう','常に時間が無い','自分はそんなに疲れてないと思う'],
+    copy:'要注意！！立ち止まって見直そう',
+    sub:'生活習慣黄色信号タイプ',
+    state:'起きる・寝る・食べる時刻が日によってバラバラで、カラダの時計が合わせにくくなっています。休日に寝て終わるのは、平日のズレを調整しているサイン。１週間を5日だと考えて力を使い果たすことで、土日が休息で終わってる現状があります。',
+    why:'体内時計は睡眠時間と光で調整されます。\n毎日それが違うことによって、常にカラダは「調整」に力を使っています。\nカラダをいつもと同じ状態にするために力を使っているので、回復やアップデートに力が使えていない状態です。',
+    today:'お腹が空いたなぁ…と思って目覚められるように、夕食の質・量・時間から調整をしてください。\n朝食は、美味しくモリモリよく噛んで食べること！\n小さな変化がカラダを大きく変えてくれます。'
+  },
+  {
+    id:'ao', color:'#2a7bc8', dark:'#185ea0', letter:'R', heart:false,
+    label:'アオレンジャー', short:'アオ', theme:'エネルギー管理', priority:3,
+    items:['何もしていないのに1日が終わる','今日も何も出来なかったと思う日が多い','休んでいてもやることが頭から離れない','やることが多すぎて結局前進できない','自分はもっと頑張れると思ってる'],
+    copy:'がんばりすぎ注意！力を抜くのもスキルだ！',
+    sub:'エネルギー管理タイプ',
+    state:'カラダは休んでいても頭が休まらず、抱え込みや頑張りすぎで疲労しているのが今です。交感神経が優位なまま、常に緊張状態にあるのが現状です。消化や睡眠の質が落ち、健康には気をつけているはずなのに、結果が伴いにくい状態にあります。',
+    why:'自律神経は目に見えないので、自覚が無い人が多いのですが、常に交感神経が優位になっていることで、心身思考が戦闘モードになっています。\nカラダも思考も心も休まる時が無く、疲労が蓄積している状態です。',
+    today:'カラダと同じように、心にも思考にもOFFにする意識が必要だと思ってください。\n仕事終わりや寝る前など、5分だけゆっくり長く息を吐く呼吸をする。8秒で吸って10秒で吐き出す。これが切り替えのスイッチになります。'
+  },
+  {
+    id:'mido', color:'#2a9a4e', dark:'#1a7a3a', letter:'M', heart:false,
+    label:'ミドレンジャー', short:'ミド', theme:'行動・習慣', priority:4,
+    items:['目標を立てても達成が出来ない','時間管理が苦手','良いと言われるとつい手を出してしまう','情報が多すぎて何を選べば良いか分からない','1つの事に集中できない'],
+    copy:'良質な生活習慣を継続させよう！',
+    sub:'安全に進めるみどり信号タイプ',
+    state:'カラダの土台になる生活習慣が整っていてスゴイです。\nやる気や情報に左右されて、目標に達成できなかったり時間がかかりすぎてしまうことがあります。\n安定して自分の生活習慣リズムを継続できるようにすることが、次へのステップになります。',
+    why:'習慣化は意志の強さだと考えている人が多いですが、脳をどれだけ騙せるかにかかっています。\n調子が良いと、今の習慣が一番良いと、カラダも思考も思い込むメカニズムになっています。人間は年齢を重ねるので、今までと同じを繰り返せる期間にも限りがあります。',
+    today:'今の自分の習慣を疑ってみる。もっと良い方法はないか、効率的に継続するために改善できる部分はないか、自分と向き合ってみよう！'
+  },
+  {
+    id:'pink', color:'#d45a85', dark:'#b5406a', letter:'P', heart:true,
+    label:'ピンクレンジャー', short:'ピンク', theme:'感性・気づき', priority:5,
+    items:['自分が不調だと気づくことができる','毎日20分以上の運動をしている','朝からスッキリ元気に起きられる','理想のカラダがキープできている','美味しくご飯が食べられている'],
+    copy:'自分にも人にも優しくできる',
+    sub:'穏やかピンクタイプ',
+    state:'不調に気づき休める、食事を楽しめる、すっきり目覚める事ができるのは、カラダの土台ができている証拠です。\nカラダが整っている事で、自分にも周りにも優しく接する事ができ、そんな自分も好きだなと思える毎日が送れていると思います。',
+    why:'カラダの土台が整っていると、睡眠・運動・食事のアプローチが結果として現れやすくなります。\nそれらが習慣化されているため、常に良い状態を保てています。',
+    today:'調子がいい日の睡眠・食事・動きを記録しておく。「整う条件」を知って、自分取り扱い説明書を作成しておこう！'
+  }
+];
+
+const checks = {};
+cats.forEach(c => { checks[c.id] = new Set(); });
+const TOTAL = cats.reduce((a,c) => a + c.items.length, 0);
+const NEUTRAL = '#5c4a32';   // 質問画面ではレンジャー色を出さない
+let currentTop = null;
+
+function buildSections() {
+  const el = document.getElementById('sections');
+  cats.forEach(cat => {
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.innerHTML = `
+      <div class="sec-hdr">
+        <span class="sec-theme">${cat.theme}</span>
+        <span class="sec-count" id="cnt-${cat.id}">0 / ${cat.items.length}</span>
+      </div>
+      <div class="items" id="items-${cat.id}"></div>`;
+    el.appendChild(sec);
+    const itemsEl = document.getElementById('items-' + cat.id);
+    cat.items.forEach((txt, i) => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.setAttribute('role','checkbox');
+      div.setAttribute('aria-checked','false');
+      div.setAttribute('tabindex','0');
+      div.innerHTML = `<div class="cb" id="cb-${cat.id}-${i}">${CHECK}</div><div class="item-text">${txt}</div>`;
+      div.onclick = () => toggle(cat, i, div);
+      div.onkeydown = e => { if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle(cat,i,div);} };
+      itemsEl.appendChild(div);
+    });
+  });
+}
+
+function toggle(cat, idx, divEl) {
+  const s = checks[cat.id];
+  if(s.has(idx)) s.delete(idx); else s.add(idx);
+  const cb = document.getElementById('cb-' + cat.id + '-' + idx);
+  if(s.has(idx)){
+    cb.style.background = NEUTRAL;
+    cb.style.borderColor = NEUTRAL;
+    cb.querySelector('svg').style.color = '#fff';
+  } else {
+    cb.style.background = '#fff';
+    cb.style.borderColor = '';
+    cb.querySelector('svg').style.color = 'transparent';
+  }
+  divEl.setAttribute('aria-checked', s.has(idx)?'true':'false');
+  document.getElementById('cnt-' + cat.id).textContent = s.size + ' / ' + cat.items.length;
+  document.getElementById('warn').style.display = 'none';
+  updateProgress();
+}
+
+function updateProgress() {
+  let total = 0;
+  Object.values(checks).forEach(s => total += s.size);
+  document.getElementById('prog').style.width = Math.round(total/TOTAL*100) + '%';
+  document.getElementById('prog-lbl').textContent = total + ' / ' + TOTAL;
+}
+
+function getPriority() {
+  // チェック数が最も多いタイプを表示。同数のときだけ アカ→キ→アオ→ミド→ピンク の順で決める
+  return cats.map(c=>({cat:c,n:checks[c.id].size}))
+    .sort((a,b)=>b.n-a.n||a.cat.priority-b.cat.priority)[0].cat;
+}
+
+/* 画面を確実に先頭へ（スムーズスクロールはLINE等のアプリ内ブラウザで効かないことがあるため使わない） */
+function jumpTop() {
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
+function hexSoft(hex) {
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},0.08)`;
+}
+
+function showResult() {
+  const total = cats.reduce((a,c)=>a+checks[c.id].size, 0);
+  const warn = document.getElementById('warn');
+  if (total === 0) {
+    warn.textContent = '当てはまるものを1つ以上選んでね';
+    warn.style.display = 'block';
+    warn.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  warn.style.display = 'none';
+
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  jumpTop();
+  requestAnimationFrame(jumpTop);
+  setTimeout(jumpTop, 80);
+
+  const counts = cats.map(c => checks[c.id].size);
+  const top = getPriority();
+  currentTop = top;
+
+  // ① タイプ名＋一言 ②今の状態 ③なぜそうなるか ④今日やること
+  document.getElementById('main-card').innerHTML = `
+    <div class="ranger-card" style="border-color:${top.color};">
+      <div class="ranger-card-top" style="background:${hexSoft(top.color)};">
+        <div class="ranger-svg-wrap">${rangerSVG(top.color, top.dark, top.letter, top.heart)}</div>
+        <div class="ranger-card-info">
+          <div class="ranger-tag" style="background:${top.color};color:#fff;">${top.label}</div>
+          <div class="ranger-copy" style="color:${top.dark};">${top.copy}</div>
+          <div class="ranger-sub">${top.sub}</div>
+        </div>
+      </div>
+      <div class="ranger-body">
+        <div class="res-block"><p class="res-block-label">今の状態</p><p class="res-block-text">${top.state}</p></div>
+        <div class="res-block"><p class="res-block-label">なぜそうなるか</p><p class="res-block-text">${top.why}</p></div>
+        <div class="res-block today" style="border-left-color:${top.color};"><p class="res-block-label">今日やること</p><p class="res-block-text">${top.today}</p></div>
+      </div>
+    </div>`;
+
+  // ⑤ 主CTA
+  document.getElementById('cta-main').textContent = `LINEに戻って「${top.short}」と送る`;
+  const msg = document.getElementById('cta-msg');
+  msg.className = 'cta-msg'; msg.innerHTML = '';
+  document.getElementById('share-msg').textContent = '';
+
+  // ⑥ その他の傾向（同点の軸も表示。同数は優先順位順）
+  const othEl = document.getElementById('other-cards');
+  othEl.innerHTML = '';
+  cats.filter(c=>c.id!==top.id)
+    .map(c=>({cat:c, n:checks[c.id].size}))
+    .sort((a,b)=>b.n-a.n)
+    .forEach(({cat,n}) => {
+      const div = document.createElement('div');
+      div.className = 'other-card';
+      div.innerHTML = `
+        <div class="other-dot" style="background:${cat.color};"></div>
+        <div class="other-name">${cat.label}傾向：${cat.items.length}問中${n}問</div>
+        <div class="other-bar-wrap"><div class="other-bar" style="width:${n/cat.items.length*100}%;background:${cat.color};"></div></div>`;
+      othEl.appendChild(div);
+    });
+
+  drawRadar(counts);
+}
+
+/* クリップボードへコピー（LINEアプリ内ブラウザ等で失敗した場合は false） */
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch(e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch(e) { return false; }
+}
+
+async function onCtaClick() {
+  if (!currentTop) return;
+  const word = currentTop.short;
+  const ok = await copyText(word);
+  const box = document.getElementById('cta-msg');
+  if (ok) {
+    box.className = 'cta-msg ok';
+    box.textContent = `『${word}』をコピーしました。LINEに戻って貼って送ってね`;
+  } else {
+    box.className = 'cta-msg ng';
+    box.innerHTML = `<span class="cta-big">${word}</span>この文字をLINEで送ってね`;
+  }
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+async function shareResult() {
+  if (!currentTop) return;
+  const text = `私は${currentTop.label}でした。カラダコンディション診断 @sawa_koma`;
+  const out = document.getElementById('share-msg');
+  if (navigator.share) {
+    try { await navigator.share({ text }); return; }
+    catch(e) { if (e && e.name === 'AbortError') return; }
+  }
+  const ok = await copyText(text);
+  out.textContent = ok ? 'シェア用の文をコピーしました' : text;
+}
+
+let radarChart = null;
+function drawRadar(data) {
+  if(radarChart){radarChart.destroy();radarChart=null;}
+  radarChart = new Chart(document.getElementById('radar'), {
+    type:'radar',
+    data:{
+      labels: cats.map(c=>c.label),
+      datasets:[{
+        data,
+        backgroundColor:'rgba(201,185,154,.18)',
+        borderColor:'#c9b99a',
+        borderWidth:1.5,
+        pointBackgroundColor: cats.map(c=>c.color),
+        pointBorderColor:'#fff',
+        pointBorderWidth:1.5,
+        pointRadius:4,
+        pointHoverRadius:6
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{r:{
+        min:0,max:5,
+        ticks:{stepSize:1,color:'#c9b99a',backdropColor:'transparent',font:{size:10}},
+        grid:{color:'rgba(201,185,154,.3)'},
+        angleLines:{color:'rgba(201,185,154,.3)'},
+        pointLabels:{font:{size:11,weight:'500',family:"'Noto Sans JP',sans-serif"},color:'#9c856a'}
+      }}
+    }
+  });
+}
+
+function resetQuiz() {
+  cats.forEach(c => {
+    checks[c.id].clear();
+    c.items.forEach((_,i) => {
+      const cb = document.getElementById('cb-'+c.id+'-'+i);
+      if(!cb) return;
+      cb.style.background='#fff'; cb.style.borderColor='';
+      cb.querySelector('svg').style.color='transparent';
+      cb.parentElement.setAttribute('aria-checked','false');
+    });
+    document.getElementById('cnt-'+c.id).textContent = '0 / '+c.items.length;
+  });
+  currentTop = null;
+  document.getElementById('cta-msg').className = 'cta-msg';
+  document.getElementById('share-msg').textContent = '';
+  document.getElementById('warn').style.display = 'none';
+  updateProgress();
+  document.getElementById('quiz').style.display='block';
+  document.getElementById('result').style.display='none';
+  jumpTop();
+  requestAnimationFrame(jumpTop);
+}
+
+document.getElementById('cta-main').addEventListener('click', onCtaClick);
+
+/* ヒーローバナー：ポーズ付きレンジャー */
+function buildHeroRangers() {
+  const wrap = document.getElementById('hero-rangers');
+  if (!wrap) return;
+
+  // 各レンジャーのポーズSVG（viewBox="0 0 80 120"統一）
+  const poses = [
+    // アカ：片手を上げてガッツポーズ
+    (c,d,l) => `<svg width="58" height="80" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="40" cy="116" rx="20" ry="3.5" fill="#c9b99a" opacity=".4"/>
+      <rect x="30" y="84" width="10" height="24" rx="5" fill="${d}"/>
+      <rect x="42" y="84" width="10" height="24" rx="5" fill="${d}"/>
+      <rect x="28" y="100" width="13" height="9" rx="4" fill="#fff"/>
+      <rect x="40" y="100" width="13" height="9" rx="4" fill="#fff"/>
+      <rect x="22" y="52" width="36" height="36" rx="10" fill="${c}"/>
+      <rect x="22" y="78" width="36" height="7" rx="3" fill="#fff"/>
+      <rect x="36" y="79" width="8" height="5" rx="2" fill="${d}"/>
+      <!-- 左腕：まっすぐ下 -->
+      <rect x="8" y="54" width="14" height="9" rx="4" fill="${c}"/>
+      <rect x="5" y="60" width="12" height="9" rx="4" fill="#fff"/>
+      <!-- 右腕：大きく上げる -->
+      <rect x="58" y="32" width="9" height="24" rx="4" fill="${c}" transform="rotate(-30 62 32)"/>
+      <rect x="62" y="20" width="11" height="11" rx="5" fill="#fff"/>
+      <rect x="35" y="46" width="10" height="10" rx="3" fill="${c}"/>
+      <ellipse cx="40" cy="30" rx="20" ry="22" fill="${c}"/>
+      <path d="M22 28 Q40 18 58 28 Q58 36 40 38 Q22 36 22 28Z" fill="#111" opacity=".82"/>
+      <path d="M26 27 Q34 21 48 25" stroke="#fff" stroke-width="1.5" fill="none" opacity=".35" stroke-linecap="round"/>
+      <path d="M27 17 Q40 9 53 17" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="33" y="60" width="14" height="13" rx="3" fill="${d}"/>
+      <text x="40" y="71" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">${l}</text>
+    </svg>`,
+
+    // キ：足を広げて仁王立ち・両手腰
+    (c,d,l) => `<svg width="58" height="80" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="40" cy="116" rx="20" ry="3.5" fill="#c9b99a" opacity=".4"/>
+      <rect x="27" y="84" width="10" height="24" rx="5" fill="${d}" transform="rotate(8 32 84)"/>
+      <rect x="43" y="84" width="10" height="24" rx="5" fill="${d}" transform="rotate(-8 48 84)"/>
+      <rect x="25" y="100" width="13" height="9" rx="4" fill="#fff" transform="rotate(8 31 105)"/>
+      <rect x="42" y="100" width="13" height="9" rx="4" fill="#fff" transform="rotate(-8 48 105)"/>
+      <rect x="22" y="52" width="36" height="36" rx="10" fill="${c}"/>
+      <rect x="22" y="78" width="36" height="7" rx="3" fill="#fff"/>
+      <rect x="36" y="79" width="8" height="5" rx="2" fill="${d}"/>
+      <!-- 両腕：腰に当てる -->
+      <rect x="6" y="60" width="16" height="8" rx="4" fill="${c}" transform="rotate(30 14 64)"/>
+      <rect x="4" y="65" width="12" height="9" rx="4" fill="#fff" transform="rotate(30 10 69)"/>
+      <rect x="58" y="60" width="16" height="8" rx="4" fill="${c}" transform="rotate(-30 66 64)"/>
+      <rect x="64" y="65" width="12" height="9" rx="4" fill="#fff" transform="rotate(-30 70 69)"/>
+      <rect x="35" y="46" width="10" height="10" rx="3" fill="${c}"/>
+      <ellipse cx="40" cy="30" rx="20" ry="22" fill="${c}"/>
+      <path d="M22 28 Q40 18 58 28 Q58 36 40 38 Q22 36 22 28Z" fill="#111" opacity=".82"/>
+      <path d="M26 27 Q34 21 48 25" stroke="#fff" stroke-width="1.5" fill="none" opacity=".35" stroke-linecap="round"/>
+      <path d="M27 17 Q40 9 53 17" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="33" y="60" width="14" height="13" rx="3" fill="${d}"/>
+      <text x="40" y="71" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">${l}</text>
+    </svg>`,
+
+    // ミド：あぐらをかいて座る
+    (c,d,l) => `<svg width="58" height="80" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="40" cy="112" rx="26" ry="5" fill="#c9b99a" opacity=".4"/>
+      <!-- あぐら足 -->
+      <ellipse cx="27" cy="102" rx="13" ry="8" fill="${d}"/>
+      <ellipse cx="53" cy="102" rx="13" ry="8" fill="${d}"/>
+      <ellipse cx="40" cy="105" rx="10" ry="6" fill="${c}"/>
+      <!-- ブーツ -->
+      <ellipse cx="18" cy="107" rx="9" ry="6" fill="#fff"/>
+      <ellipse cx="62" cy="107" rx="9" ry="6" fill="#fff"/>
+      <rect x="22" y="62" width="36" height="34" rx="10" fill="${c}"/>
+      <rect x="22" y="86" width="36" height="7" rx="3" fill="#fff"/>
+      <rect x="36" y="87" width="8" height="5" rx="2" fill="${d}"/>
+      <!-- 腕：ひざの上に乗せる -->
+      <rect x="6" y="72" width="16" height="8" rx="4" fill="${c}" transform="rotate(40 14 76)"/>
+      <rect x="3" y="80" width="12" height="9" rx="5" fill="#fff"/>
+      <rect x="58" y="72" width="16" height="8" rx="4" fill="${c}" transform="rotate(-40 66 76)"/>
+      <rect x="65" y="80" width="12" height="9" rx="5" fill="#fff"/>
+      <rect x="35" y="56" width="10" height="10" rx="3" fill="${c}"/>
+      <ellipse cx="40" cy="40" rx="20" ry="22" fill="${c}"/>
+      <path d="M22 38 Q40 28 58 38 Q58 46 40 48 Q22 46 22 38Z" fill="#111" opacity=".82"/>
+      <path d="M26 37 Q34 31 48 35" stroke="#fff" stroke-width="1.5" fill="none" opacity=".35" stroke-linecap="round"/>
+      <path d="M27 27 Q40 19 53 27" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="33" y="70" width="14" height="13" rx="3" fill="${d}"/>
+      <text x="40" y="81" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">${l}</text>
+    </svg>`,
+
+    // アオ：片足を少し上げてキック気味
+    (c,d,l) => `<svg width="58" height="80" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="38" cy="116" rx="20" ry="3.5" fill="#c9b99a" opacity=".4"/>
+      <!-- 左足：まっすぐ立つ -->
+      <rect x="28" y="84" width="10" height="24" rx="5" fill="${d}"/>
+      <rect x="26" y="100" width="13" height="9" rx="4" fill="#fff"/>
+      <!-- 右足：前に上げる -->
+      <rect x="42" y="82" width="10" height="20" rx="5" fill="${d}" transform="rotate(-28 47 82)"/>
+      <rect x="52" y="90" width="13" height="9" rx="4" fill="#fff" transform="rotate(-28 58 94)"/>
+      <rect x="22" y="52" width="36" height="36" rx="10" fill="${c}"/>
+      <rect x="22" y="78" width="36" height="7" rx="3" fill="#fff"/>
+      <rect x="36" y="79" width="8" height="5" rx="2" fill="${d}"/>
+      <!-- 左腕：前に伸ばす -->
+      <rect x="4" y="57" width="18" height="8" rx="4" fill="${c}"/>
+      <rect x="2" y="55" width="12" height="11" rx="5" fill="#fff"/>
+      <!-- 右腕：後ろに引く -->
+      <rect x="58" y="57" width="14" height="8" rx="4" fill="${c}" transform="rotate(20 65 61)"/>
+      <rect x="64" y="60" width="12" height="9" rx="4" fill="#fff" transform="rotate(20 70 64)"/>
+      <rect x="35" y="46" width="10" height="10" rx="3" fill="${c}"/>
+      <ellipse cx="40" cy="30" rx="20" ry="22" fill="${c}"/>
+      <path d="M22 28 Q40 18 58 28 Q58 36 40 38 Q22 36 22 28Z" fill="#111" opacity=".82"/>
+      <path d="M26 27 Q34 21 48 25" stroke="#fff" stroke-width="1.5" fill="none" opacity=".35" stroke-linecap="round"/>
+      <path d="M27 17 Q40 9 53 17" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="33" y="60" width="14" height="13" rx="3" fill="${d}"/>
+      <text x="40" y="71" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">${l}</text>
+    </svg>`,
+
+    // ピンク：ひざを曲げてかわいくポーズ・片手を頬に
+    (c,d,l) => `<svg width="58" height="80" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="40" cy="116" rx="20" ry="3.5" fill="#c9b99a" opacity=".4"/>
+      <rect x="29" y="84" width="10" height="20" rx="5" fill="${d}"/>
+      <rect x="41" y="84" width="10" height="20" rx="5" fill="${d}"/>
+      <!-- 両足を内向きにそろえる -->
+      <rect x="27" y="97" width="13" height="9" rx="4" fill="#fff" transform="rotate(6 33 101)"/>
+      <rect x="40" y="97" width="13" height="9" rx="4" fill="#fff" transform="rotate(-6 46 101)"/>
+      <rect x="22" y="52" width="36" height="36" rx="10" fill="${c}"/>
+      <rect x="22" y="78" width="36" height="7" rx="3" fill="#fff"/>
+      <rect x="36" y="79" width="8" height="5" rx="2" fill="${d}"/>
+      <!-- 左腕：まっすぐ下 -->
+      <rect x="8" y="54" width="14" height="9" rx="4" fill="${c}"/>
+      <rect x="5" y="60" width="12" height="9" rx="4" fill="#fff"/>
+      <!-- 右腕：頬に手を当てる -->
+      <rect x="55" y="40" width="9" height="20" rx="4" fill="${c}" transform="rotate(-50 59 50)"/>
+      <rect x="52" y="30" width="11" height="11" rx="5" fill="#fff"/>
+      <rect x="35" y="46" width="10" height="10" rx="3" fill="${c}"/>
+      <ellipse cx="40" cy="30" rx="20" ry="22" fill="${c}"/>
+      <path d="M22 28 Q40 18 58 28 Q58 36 40 38 Q22 36 22 28Z" fill="#111" opacity=".82"/>
+      <path d="M26 27 Q34 21 48 25" stroke="#fff" stroke-width="1.5" fill="none" opacity=".35" stroke-linecap="round"/>
+      <!-- ピンクはハート飾り -->
+      <path d="M34 12 Q40 6 46 12 Q52 18 40 24 Q28 18 34 12Z" fill="#fff" opacity=".22"/>
+      <rect x="33" y="60" width="14" height="13" rx="3" fill="${d}"/>
+      <text x="40" y="71" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">${l}</text>
+    </svg>`
+  ];
+
+  cats.forEach((cat, i) => {
+    const div = document.createElement('div');
+    div.className = 'hero-ranger';
+    div.innerHTML = poses[i](cat.color, cat.dark, cat.letter);
+    wrap.appendChild(div);
+  });
+}
+
+buildHeroRangers();
+buildSections();
+</script>
+</body>
+</html>
